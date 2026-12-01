@@ -3,7 +3,7 @@ import numpy as np
 from core.ray import Ray
 from GUI.scene import Scene
 from objects.glass_shapes.Polygon import Polygon
-from core.optics_maths import snells_law, fresnel_reflectance, reflection_vector
+from core.optics_maths import snells_law, fresnel_reflectance, reflection_vector, cauchy_equation
 from collections import deque
 
 MAX_DEPTH = 25
@@ -21,6 +21,7 @@ class RefractionEngine:
             queue.extend(light_source.get_emitted_rays())
 
         while queue:
+            # get the next ray from the queue
             ray = queue.popleft()
             self.refracted_rays.append(ray)  # every ray is stored exactly once
             if ray.get_intensity() < MIN_RAY_INTENSITY:
@@ -66,14 +67,23 @@ class RefractionEngine:
             # Use the current medium to determine whether this is an entry or exit.
             n1 = ray.get_refractive_index()
             glass_index = glass_shape.get_refractive_index()
+            # we need to adjust for the cauchy equation
             if np.isclose(n1, glass_index):
                 # The ray may be leaving this shape, or entering a neighbouring
                 # shape with the same index. 
                 # SO we can looka t a point a tiny bit ahead to see if it is inside a glass shape or nah.
                 probe_point = np.array(point) + np.array(ray.get_direction()) * 1e-6
                 n2 = self.__get_refractive_index_at_point(probe_point)
+                if n2 == AIR_REFRACTIVE_INDEX:
+                    # ray is leaving the glass shape, so we would need to adjust the refractive index of the first medium
+                    adjusted_glass_index = cauchy_equation(glass_index, 0.04, ray.get_wavelength()*10**-3) # wavelength sohuld be in micrometers
+                    n1 = adjusted_glass_index
             else:
-                n2 = glass_index
+                # we need to now adjust the refractive index
+                adjusted_glass_index = cauchy_equation(glass_index, 0.04, ray.get_wavelength()*10**-3) # wavelength sohuld be in micrometers 
+                # cause that was what was in the analysis thingy.
+                n2 = adjusted_glass_index
+
             new_direction = snells_law(
                 n1, n2, np.array(ray.get_direction(), dtype=float), normal_vector
             )

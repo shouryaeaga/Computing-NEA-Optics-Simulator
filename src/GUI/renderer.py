@@ -12,7 +12,7 @@ from objects.light_sources.SingleRay import SingleRay
 
 
 class Renderer:
-    __WINDOW_SIZE = (800, 600)
+    __WINDOW_SIZE = (1200, 700)
     __BACKGROUND_COLOUR = (34, 34, 34)
     # use a super sampling factor for the light rays to get rid of Moire patterns
     __SUPER_SAMPLING_FACTOR = 4
@@ -39,11 +39,11 @@ class Renderer:
         self.__refraction_engine = RefractionEngine(self.__scene)
         self.__scene_changed = True
 
-        # No kink should appear at x = 400, so the path matches a single 300-wide block
-        test_point = PointSource((500, 400), wavelength=412)
-        self.__scene.add_light_source(test_point)
-        test_point2 = PointSource((500, 200), wavelength=532)
-        self.__scene.add_light_source(test_point2)
+        # make two single light rays shooting in some angle at the rectangle from the exact same point, but very different wavelengths
+        test_ray1 = SingleRay((100, 100), (200, 200), wavelength=400, intensity=1.0)
+        test_ray2 = SingleRay((100, 100), (200,200), wavelength=700, intensity=1.0)
+        self.__scene.add_light_source(test_ray1)
+        self.__scene.add_light_source(test_ray2)
 
         glass_a = Rectangle(150, 300, (250, 150), refractive_index=2.0)
         self.__scene.add_glass_shape(glass_a)

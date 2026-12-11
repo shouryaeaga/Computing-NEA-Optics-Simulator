@@ -21,6 +21,7 @@ class Ray:
         self.__refractive_index = refractive_index
         # the maximum distance the ray can travel
         self.__distance = distance
+        
 
     def get_start_point(self):
         return self.__start_point
@@ -36,6 +37,9 @@ class Ray:
 
     def get_wavelength(self):
         return self.__wavelength
+
+    def set_wavelength(self, wavelength):
+        self.__wavelength = wavelength
 
     def get_intensity(self):
         return self.__intensity

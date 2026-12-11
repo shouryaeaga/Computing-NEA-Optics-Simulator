@@ -6,9 +6,8 @@ from objects.glass_shapes.Polygon import Polygon
 from core.optics_maths import snells_law, fresnel_reflectance, reflection_vector, cauchy_equation
 from collections import deque
 
-MAX_DEPTH = 25
 AIR_REFRACTIVE_INDEX = 1.0
-MIN_RAY_INTENSITY = 0.001
+MIN_RAY_INTENSITY = 0.01
 
 class RefractionEngine:
     def __init__(self, scene: Scene):
@@ -28,7 +27,7 @@ class RefractionEngine:
                 continue
 
             # we only want to refract rays that have not reached the maximum depth
-            if ray.get_depth() >= MAX_DEPTH:
+            if ray.get_depth() >= self.__scene.termination_depth:
                 continue
 
             refracted_ray, reflected_ray, point = self.__get_refracted_ray(ray)
@@ -37,7 +36,7 @@ class RefractionEngine:
                     ray.set_distance(np.linalg.norm(np.array(point) - np.array(ray.get_start_point())))
                     queue.append(reflected_ray)
                 else:
-                    ray.set_distance(1000)
+                    ray.set_distance(1500)
                 continue
 
             # make this ray end at the intersection point, so it does not continue.

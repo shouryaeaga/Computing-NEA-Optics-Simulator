@@ -49,3 +49,11 @@ class LightSource:
         # Update the position of all emitted rays based on the new position
         for ray in self.__rays:
             ray.set_start_point(new_position)
+    
+    def set_wavelength(self, wavelength: float):
+        self.__wavelength = wavelength
+        for ray in self.__rays:
+            ray.set_wavelength(wavelength)
+
+    def set_intensity(self, intensity: float):
+        self.__intensity = intensity

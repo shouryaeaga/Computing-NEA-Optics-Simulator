@@ -6,6 +6,10 @@ class Scene:
         self.__light_sources: list[LightSource] = []
         self.__glass_shapes: list[object] = []
         self.__refracted_light_rays: list[Ray] = []
+        self.__last_glass_shape = None # get the last adjusted glass shape and light source
+        self.__last_light_source = None # currently set to none as a default starting value
+        self.termination_depth = 25
+        self.grid_enabled = True # default value for grid being enabled
 
     def add_light_source(self, light_source: LightSource):
         self.__light_sources.append(light_source)  # Add a light source to the scene
@@ -29,3 +33,12 @@ class Scene:
     def __handle_intersection(self, ray: Ray, glass_shape: object):
         # check whether the light ray intersects with the glass shape
         pass
+
+    def get_last_light_source(self) -> LightSource:
+        return self.__last_light_source  # getter method for the last light source
+    def get_last_glass_shape(self):
+        return self.__last_glass_shape  # getter method for the last glass shape
+
+    def set_last_selected(self, last_selected_light_source, last_selected_glass_shape):
+        self.__last_glass_shape = last_selected_glass_shape
+        self.__last_light_source = last_selected_light_source

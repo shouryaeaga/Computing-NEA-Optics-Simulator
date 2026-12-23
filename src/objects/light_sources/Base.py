@@ -57,3 +57,5 @@ class LightSource:
 
     def set_intensity(self, intensity: float):
         self.__intensity = intensity
+        for ray in self.__rays:
+            ray.set_intensity(intensity) # update all the first rays emitted to have the new intensity value

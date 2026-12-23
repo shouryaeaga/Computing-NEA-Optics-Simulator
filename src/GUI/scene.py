@@ -10,6 +10,10 @@ class Scene:
         self.__last_light_source = None # currently set to none as a default starting value
         self.termination_depth = 25
         self.grid_enabled = True # default value for grid being enabled
+        self.adding_source = False # default value for adding source
+        self.currently_adding_source = None # default value for currently adding source
+        self.adding_glass_shape = False # default value for adding glass shape
+        self.currently_adding_glass_shape = None # default value for currently adding glass shape
 
     def add_light_source(self, light_source: LightSource):
         self.__light_sources.append(light_source)  # Add a light source to the scene

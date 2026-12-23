@@ -44,6 +44,9 @@ class Ray:
     def get_intensity(self):
         return self.__intensity
 
+    def set_intensity(self, intensity):
+        self.__intensity = intensity
+
     def get_depth(self):
         return self.__depth
 

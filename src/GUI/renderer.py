@@ -47,17 +47,6 @@ class Renderer:
         self.__refraction_engine = RefractionEngine(self.__scene)
         self.__scene_changed = True
 
-        # make two single light rays shooting in some angle at the rectangle from the exact same point, but very different wavelengths
-        test_ray1 = SingleRay((100, 100), (200, 200), wavelength=600, intensity=1.0)
-        test_ray2 = SingleRay((100, 100), (200,200), wavelength=700, intensity=1.0)
-        self.__scene.add_light_source(test_ray1)
-        self.__scene.add_light_source(test_ray2)
-        test_point_source = PointSource((100, 100), wavelength=600, intensity=1.0)
-        self.__scene.add_light_source(test_point_source)
-
-        glass_a = Rectangle(150, 300, (250, 150), refractive_index=2.0)
-        self.__scene.add_glass_shape(glass_a)
-
     def run(self):
         self.__refraction_engine.refracted_rays.clear()
         self.__refraction_engine.calculate_refractions()
@@ -75,9 +64,9 @@ class Renderer:
                 pygame.quit()
                 raise SystemExit
             # handle events from the input handler
-            self.__input_handler.handle_event(event)
+            new_addition = self.__input_handler.handle_event(event)
             _, ui_scene_changed = self.__scene_ui.process_event(event) # handle scene ui events
-            scene_changed = ui_scene_changed or scene_changed
+            scene_changed = ui_scene_changed or scene_changed or new_addition
             
         # update the scene ui
         self.__scene_ui.update(dt)

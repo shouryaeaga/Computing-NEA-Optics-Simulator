@@ -24,6 +24,9 @@ class Polygon:
     def get_refractive_index(self):
         return self.__refractive_index
 
+    def set_refractive_index(self, refractive_index: float):
+        self.__refractive_index = refractive_index
+
     def is_selected(self):
         return self.__being_selected
 

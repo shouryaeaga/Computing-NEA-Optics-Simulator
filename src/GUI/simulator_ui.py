@@ -83,6 +83,13 @@ class SimulatorUI:
             container=self.glassshape_container,
             visible=True
         )
+        self.__error_glassshape_label = UILabel(
+            pygame.rect.Rect(10, 120, 280, 20),
+            "Erroneous refractive index entered",
+            self.__manager,
+            container=self.glassshape_container,
+            visible=False
+        )
 
         ### NAVBAR AT TOP UI ELEMENTS
         self.navbar = UIPanel( # a navbar is just basically a panel that stretches all the way across the screen
@@ -152,11 +159,56 @@ class SimulatorUI:
             if event.ui_element == self.__lightsource_wavelength:
                 last_light_source = self.__scene.get_last_light_source()
                 if last_light_source is not None:
-                    last_light_source.set_wavelength(event.value)
+                    last_light_source.set_wavelength(event.value) # update the wavelength of the last light source.
                     source_changed = True
-                    print(f"Updated wavelength of last selected light source to {event.value} nm")
+            if event.ui_element == self.__lightsource_intensity:
+                last_light_source = self.__scene.get_last_light_source()
+                if last_light_source is not None:
+                    last_light_source.set_intensity(event.value) # update the intensity of the last light source.
+                    source_changed = True
 
+        # update the refractive index
+        if event.type == pygame_gui.UI_TEXT_ENTRY_FINISHED:
+            if event.ui_element == self.__glass_refractive_index_input:
+                last_glass_shape = self.__scene.get_last_glass_shape()
+                if last_glass_shape is not None:
+                    try:
+                        new_refractive_index = float(self.__glass_refractive_index_input.get_text()) 
+                        # get the new refractive index
+                        if new_refractive_index <= 0:
+                            raise ValueError
+                        last_glass_shape.set_refractive_index(new_refractive_index)
+                        source_changed = True
+                        self.__error_glassshape_label.visible = False # hide the error label if the input is valid
+                    except ValueError:
+                        # Handle the case where the input is not a valid float
+                        self.__error_glassshape_label.visible = True
+
+        if event.type == pygame_gui.UI_DROP_DOWN_MENU_CHANGED:
+            # this event checks for when a drop down has changed
+            if event.ui_element == self.light_sources_dropdown:
+                selected_option = event.text
+                if selected_option != "Select Light Source":
+                    self.__scene.adding_source = True
+                    self.__scene.currently_adding_source = selected_option
+                    # this means we want to add a new light source to the scene
+                else:
+                    self.__scene.adding_source = False
+                    self.__scene.currently_adding_source = None
+                    # we arent adding any light sources so this is just normal behaviour
+            elif event.ui_element == self.glass_shapes_dropdown:
+                selected_option = event.text
+                if selected_option != "Select Glass Shape":
+                    self.__scene.adding_glass_shape = True
+                    self.__scene.currently_adding_glass_shape = selected_option
+                    # this means we want to add a new glass shape to the scene
+                else:
+                    self.__scene.adding_glass_shape = False
+                    self.__scene.currently_adding_glass_shape = None
+                    # we arent adding any glass shapes so this is just normal behaviour
+        
         return handled, source_changed
+
 
 
     def update(self, dt):

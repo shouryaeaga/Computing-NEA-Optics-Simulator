@@ -1,14 +1,16 @@
 import pygame, pygame_gui
 from pygame_gui.elements import UIButton, UILabel, UIWindow, UIHorizontalSlider, UITextEntryLine, UIPanel, UIDropDownMenu, UICheckBox
 from GUI.scene import Scene
+# from GUI.input_handler import InputHandler
 
 class SimulatorUI:
     def __init__(self, window_size, scene: Scene):
         self.__manager = pygame_gui.UIManager(window_size)
         self.__manager.get_theme().load_theme('./src/GUI/ui_theme.json')
         self.__scene = scene
+        self.__intermediate_polygon = False
+        # self.__input_handler = input_handler
         
-
         ### LIGHT SOURCE CONFIGURATION PANEL STUFF BELOW
 
         self.lightsource_container = UIWindow( # create a new light source control window
@@ -90,6 +92,13 @@ class SimulatorUI:
             container=self.glassshape_container,
             visible=False
         )
+        self.__intermediate_polygon_button = UIButton(
+            pygame.rect.Rect(10, 150, 280, 30),
+            "Finish Intermediate Polygon",
+            self.__manager,
+            container=self.glassshape_container,
+            visible=False
+        ) # this button will be used to finish the intermediate polygon when adding a custom glass shape.
 
         ### NAVBAR AT TOP UI ELEMENTS
         self.navbar = UIPanel( # a navbar is just basically a panel that stretches all the way across the screen
@@ -187,6 +196,7 @@ class SimulatorUI:
         if event.type == pygame_gui.UI_DROP_DOWN_MENU_CHANGED:
             # this event checks for when a drop down has changed
             if event.ui_element == self.light_sources_dropdown:
+                # self.__input_handler.current_light_source_points = [] # reset the current light source points to an empty list when a new light source is selected
                 selected_option = event.text
                 if selected_option != "Select Light Source":
                     self.__scene.adding_source = True
@@ -197,6 +207,7 @@ class SimulatorUI:
                     self.__scene.currently_adding_source = None
                     # we arent adding any light sources so this is just normal behaviour
             elif event.ui_element == self.glass_shapes_dropdown:
+                # self.__input_handler.current_glass_shape_points = [] # reset the current glass shape points to an empty list when a new glass shape is selected
                 selected_option = event.text
                 if selected_option != "Select Glass Shape":
                     self.__scene.adding_glass_shape = True
@@ -206,6 +217,16 @@ class SimulatorUI:
                     self.__scene.adding_glass_shape = False
                     self.__scene.currently_adding_glass_shape = None
                     # we arent adding any glass shapes so this is just normal behaviour
+        
+        if event.type == pygame_gui.UI_BUTTON_PRESSED:
+            if event.ui_element == self.__intermediate_polygon_button:
+                # we want to finish the intermediate polygon and add it to the scene as a glass shape
+                intermediate_polygon = self.__scene.get_intermediate_polygon()
+                if intermediate_polygon is not None:
+                    self.__scene.add_glass_shape(intermediate_polygon)
+                    self.__scene.set_intermediate_polygon(None) # reset the intermediate polygon in the scene to None
+                    self.set_intermediate_polygon_state(False) # reset the intermediate polygon state in the ui to False
+
         
         return handled, source_changed
 
@@ -235,3 +256,10 @@ class SimulatorUI:
         # update the light source sliders to match the selected light source's properties
         self.__lightsource_wavelength.set_current_value(wavelength)
         self.__lightsource_intensity.set_current_value(intensity)
+
+    def set_intermediate_polygon_state(self, intermediate_polygon):
+        self.__intermediate_polygon = intermediate_polygon
+        if self.__intermediate_polygon:
+            self.__intermediate_polygon_button.show()
+        else:
+            self.__intermediate_polygon_button.hide()

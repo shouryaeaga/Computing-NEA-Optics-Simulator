@@ -1,5 +1,6 @@
 from objects.light_sources.Base import LightSource
 from core.ray import Ray
+from objects.glass_shapes.Polygon import Polygon
 
 class Scene:
     def __init__(self):
@@ -14,6 +15,7 @@ class Scene:
         self.currently_adding_source = None # default value for currently adding source
         self.adding_glass_shape = False # default value for adding glass shape
         self.currently_adding_glass_shape = None # default value for currently adding glass shape
+        self.__intermediate_polygon: Polygon = None # default value for intermediate polygon
 
     def add_light_source(self, light_source: LightSource):
         self.__light_sources.append(light_source)  # Add a light source to the scene
@@ -42,6 +44,12 @@ class Scene:
         return self.__last_light_source  # getter method for the last light source
     def get_last_glass_shape(self):
         return self.__last_glass_shape  # getter method for the last glass shape
+    
+    def get_intermediate_polygon(self) -> Polygon:
+        return self.__intermediate_polygon  # getter method for the intermediate polygon
+
+    def set_intermediate_polygon(self, polygon: Polygon):
+        self.__intermediate_polygon = polygon  # setter method for the intermediate polygon
 
     def set_last_selected(self, last_selected_light_source, last_selected_glass_shape):
         self.__last_glass_shape = last_selected_glass_shape

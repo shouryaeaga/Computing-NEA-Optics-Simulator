@@ -4,7 +4,8 @@ from objects.glass_shapes.Polygon import Polygon
 
 
 class GlassShapeRenderer:
-    __POLYGON_COLOUR = (185, 240, 255)
+    __POLYGON_COLOUR_PERMANENT = (185, 240, 255)
+    __POLYGON_COLOUR_INTERMEDIATE = (255, 190, 110)
     __POLYGON_ALPHA = 100
     __SELECTED_SQUARE_COLOUR = (0, 255, 0)
     __UNSELECTED_SQUARE_COLOUR = (255, 0, 0)
@@ -17,13 +18,13 @@ class GlassShapeRenderer:
     def render(self, glass_shapes: list[object]):
         for glass_shape in glass_shapes:
             if isinstance(glass_shape, Polygon):
-                self.__render_polygon(glass_shape)
+                self.render_polygon(glass_shape)
                 self.__render_selectable_points(glass_shape)
 
-    def __render_polygon(self, polygon: Polygon):
+    def render_polygon(self, polygon: Polygon, intermediate=False):
         vertices = polygon.get_vertices()
                 
-        colour = self.__POLYGON_COLOUR + (self.__POLYGON_ALPHA,)
+        colour = (self.__POLYGON_COLOUR_PERMANENT if not intermediate else self.__POLYGON_COLOUR_INTERMEDIATE) + (self.__POLYGON_ALPHA,)
         pygame.draw.polygon(self.__transparent_surface, colour, vertices)
 
     def __render_selectable_points(self, polygon: Polygon):

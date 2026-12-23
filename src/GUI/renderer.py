@@ -95,6 +95,12 @@ class Renderer:
         self.__glass_shape_renderer.render(
             self.__scene.get_glass_shapes()
         )
+        if self.__scene.get_intermediate_polygon() is not None:
+            self.__glass_shape_renderer.render_polygon(
+                self.__scene.get_intermediate_polygon(),
+                intermediate=True
+            ) # render the intermediate polygon if it exists
+        
         self.__light_source_renderer.render(
             self.__scene.get_light_sources(),
             self.__refraction_engine.refracted_rays,
